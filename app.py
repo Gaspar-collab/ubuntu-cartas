@@ -37,7 +37,8 @@ PREGUNTAS_BASE = {
         "¿Cuál ha sido mi mayor cambio personal en el último tiempo?",
         "Si tuviera una máquina para volver el tiempo atrás, ¿cambiaría algo de mi historia? ¿Por qué?",
         "¿Cuáles son los tres sueños que me gustaría cumplir, aunque parezcan fantasía o muy lejanos?",
-        "¿Qué importancia tiene en mi vida la dimensión espiritual? ¿La cultivo de alguna manera?"
+        "¿Qué importancia tiene en mi vida la dimensión espiritual? ¿La cultivo de alguna manera?",
+        "¿Cuáles son actualmente las 3 principales causas de mis mejores sonrisas? Cuenta un poco sobre ellas."
     ],
     "CONEXIONES": [
         "¿Quién es la persona que más ha influido en mi modo de ver la vida? ¿Por qué?",
@@ -69,7 +70,8 @@ PREGUNTAS_BASE = {
         "¿Qué es eso que me emociona y me mueve tanto por dentro, que incluso a veces me saca algunas lágrimas?",
         "¿Cuáles son esas cosas que más alegran mi corazón? ¿Cuando estoy así de contento/a, qué hago?",
         "¿Qué es eso en la vida con lo que me enojo particularmente? ¿Qué pienso, qué digo y qué hago cuando estoy enojado/a?",
-        "¿Qué fue lo último que hizo que se me escaparan unas lágrimas? ¿Hace cuánto tiempo fue?"
+        "¿Qué fue lo último que hizo que se me escaparan unas lágrimas? ¿Hace cuánto tiempo fue?",
+        "¿Qué he identificado que te hace muy feliz? ¿Cómo me doy cuenta de que estás feliz? Y, ¿qué he identificado que te pone triste? ¿Cómo me doy cuenta de que estás triste?"
     ],
     "RECUERDOS": [
         "¿Cómo describiría mi etapa escolar?",
@@ -99,6 +101,40 @@ PREGUNTAS_BASE = {
         "Si en este momento me pudiera hacer un 'autoregalo' (no necesariamente material), ¿cuál sería y por qué?",
         "¿Qué es lo más loco que he hecho en mi vida?",
         "Si pudiera ser un/a famoso/a durante un día, ¿quién sería y qué haría?"
+    ],
+    "NOSOTROS": [
+        "¿Qué creo que fue lo que te enamoró de mí cuando nos conocimos? ¿Qué creo que es lo que te enamora hoy?",
+        "¿En qué he cambiado desde que estamos en pareja?",
+        "¿Cuáles son mis rituales/hábitos de pareja?",
+        "¿Con qué detalles y expresiones tuyas me siento amado/a?",
+        "¿Qué tan importante es para mí el sexo dentro de la relación? ¿Hay algo nuevo que quisiera que sea parte de nuestra intimidad?",
+        "¿Cuán importante es para mí el contacto físico dentro de la relación?",
+        "Si fuéramos a empezar un negocio juntos, ¿de qué me gustaría que fuera?",
+        "¿Qué me gustaría hacer este año contigo, que no hayamos hecho antes?",
+        "¿Cuáles son las tres principales fortalezas y oportunidades de mejora que creo que tenemos como pareja?",
+        "Un momento en el que me sentí especialmente conectado/a contigo fue...",
+        "¿Qué has traído a mi vida que no estaría sin ti?",
+        "¿De qué otras formas yo te demuestro cariño? (Actitudes, detalles, etc.)",
+        "¿En qué momento estuve especialmente orgulloso/a de ti?",
+        "¿Qué fantasía quisiera cumplir contigo?",
+        "¿Qué es lo que más disfruto de nuestra vida sexual?",
+        "Algo que me gusta y admiro de tu familia es...",
+        "Cuando pienso en nosotros, algo que siempre me hace sonreír es...",
+        "El día más alegre que he vivido a tu lado fue...",
+        "Si tuviéramos que dar una charla, ¿sobre qué hablaríamos? ¿Qué es eso en lo que somos especialmente buenos juntos?",
+        "Algo que admiro mucho de ti es... Y eso me hace ser mejor persona porque...",
+        "Un sueño que me gustaría cumplir contigo es...",
+        "¿Qué proyecto me entusiasma más de los que tenemos como pareja?",
+        "Del 1 al 10, ¿cómo considero que está nuestra comunicación? ¿Qué creo que podemos hacer para que esté aún mejor?",
+        "¿Cuáles considero que son las tres cosas más importantes que tenemos en común?",
+        "¿Cuál considero que ha sido la etapa de mayor aprendizaje de mi vida? ¿Qué fue lo más valioso que aprendí?",
+        "La situación más divertida que recuerdo haber vivido contigo es...",
+        "Algo que me encantaría poder hacer más seguido contigo es...",
+        "Cuando estoy triste, algo que me ayuda es... Y, ¿de qué manera me gusta ser acompañado/a en esos momentos?",
+        "¿Cómo te describo con otras personas?",
+        "Las 5 cosas que más disfruto hacer contigo son...",
+        "¿Qué es lo que más disfruto de este momento que estamos viviendo como pareja?",
+        "¿Cuál es para mí el top 5 de los mejores momentos de nuestra relación?"
     ]
 }
 
@@ -107,7 +143,8 @@ ESTILOS_CATEGORIA = {
     "CONEXIONES":  {"bg": "#93C5FD", "text": "#1E3A8A"},
     "EMOCIONES":   {"bg": "#FCA5A5", "text": "#7F1D1D"},
     "RECUERDOS":   {"bg": "#D8B4FE", "text": "#581C87"},
-    "GENERAL":     {"bg": "#FDE68A", "text": "#78350F"}
+    "GENERAL":     {"bg": "#FDE68A", "text": "#78350F"},
+    "NOSOTROS":    {"bg": "#FBCFE8", "text": "#831843"}
 }
 
 # -----------------------------------------------------------------------------
@@ -164,6 +201,7 @@ st.markdown("""
     .st-key-btn_EMOCIONES button { background-color: #FCA5A5 !important; color: #7F1D1D !important; }
     .st-key-btn_RECUERDOS button { background-color: #D8B4FE !important; color: #581C87 !important; }
     .st-key-btn_GENERAL button { background-color: #FDE68A !important; color: #78350F !important; }
+    .st-key-btn_NOSOTROS button { background-color: #FBCFE8 !important; color: #831843 !important; }
 
     div.stButton > button:hover {
         transform: translate(-1px, -1px) !important;
@@ -449,7 +487,7 @@ else:
 
             st.write("")
 
-            # MAZOS DE CARTAS
+            # MAZOS DE CARTAS (FILA 1)
             c1, c2, c3 = st.columns(3)
             fila_1 = [("PENSAMIENTOS", c1), ("CONEXIONES", c2), ("EMOCIONES", c3)]
 
@@ -461,19 +499,17 @@ else:
                         st.rerun()
 
             st.write("")
-            c4, c5 = st.columns(2)
 
-            cant_recuerdos = len(sala["mazos"]["RECUERDOS"])
-            with c4:
-                if c4.button("RECUERDOS", key="btn_RECUERDOS", disabled=(cant_recuerdos == 0 or not es_mi_turno)):
-                    sacar_carta_sala(codigo_sala, "RECUERDOS", mi_rol)
-                    st.rerun()
+            # MAZOS DE CARTAS (FILA 2)
+            c4, c5, c6 = st.columns(3)
+            fila_2 = [("RECUERDOS", c4), ("GENERAL", c5), ("NOSOTROS", c6)]
 
-            cant_general = len(sala["mazos"]["GENERAL"])
-            with c5:
-                if c5.button("GENERAL", key="btn_GENERAL", disabled=(cant_general == 0 or not es_mi_turno)):
-                    sacar_carta_sala(codigo_sala, "GENERAL", mi_rol)
-                    st.rerun()
+            for cat, col in fila_2:
+                cant = len(sala["mazos"][cat])
+                with col:
+                    if col.button(cat, key=f"btn_{cat}", disabled=(cant == 0 or not es_mi_turno)):
+                        sacar_carta_sala(codigo_sala, cat, mi_rol)
+                        st.rerun()
 
             # CARTA DESPLEGADA
             if sala["carta_actual"]:
@@ -485,7 +521,7 @@ else:
                 st.markdown(f"""
                     <div class="carta-box" style="background-color: {estilo['bg']}; color: {estilo['text']};">
                         <div style="font-size: 13px; font-weight: 700; opacity: 0.8; margin-bottom: 6px;">
-                            CARTA DE {quien_saco.upper()}
+                            CARTA DE {quien_saco.upper()} ({cat})
                         </div>
                         <div class="pregunta-texto">{pregunta}</div>
                     </div>
@@ -543,3 +579,5 @@ else:
 
     # EJECUCIÓN
     tablero_juego_sincronizado(codigo_sala, mi_rol)
+
+
