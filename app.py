@@ -252,15 +252,6 @@ st.markdown("""
         display: inline-block;
         margin-top: 5px;
     }
-
-    .dado-card {
-        background: #FFFFFF;
-        border: 2px solid #000000;
-        border-radius: 16px;
-        padding: 12px;
-        text-align: center;
-        box-shadow: 3px 3px 0px #000000;
-    }
     </style>
 """, unsafe_allow_html=True)
 
@@ -281,11 +272,7 @@ def crear_nueva_sala():
             "jugador1": "Jugador 1",
             "jugador2": None
         },
-        "dados": {
-            "jugador1": None,
-            "jugador2": None
-        },
-        "turno": None,
+        "turno": "jugador1",
         "mensajes": []
     }
     return codigo
@@ -303,9 +290,8 @@ def sacar_carta_sala(codigo_sala, cat, rol_jugador):
             "jugador": nombre_actual
         }
         
-        # Al sacar carta, reseteamos los dados y el turno para que en la siguiente ronda vuelvan a lanzar los dados
-        sala["dados"] = {"jugador1": None, "jugador2": None}
-        sala["turno"] = None
+        # Cambia automáticamente el turno al otro jugador
+        sala["turno"] = "jugador2" if rol_jugador == "jugador1" else "jugador1"
 
 # -----------------------------------------------------------------------------
 # INTERFAZ: LOBBY
@@ -384,11 +370,10 @@ else:
             sala_datos["jugadores"]["jugador2"] = nuevo_nombre_j2.strip()
 
     st.sidebar.divider()
-    if st.sidebar.button("🔄 Reiniciar Mazo y Dados"):
+    if st.sidebar.button("🔄 Reiniciar Mazo"):
         BD_SALAS[codigo_sala]["mazos"] = {cat: list(preg) for cat, preg in PREGUNTAS_BASE.items()}
         BD_SALAS[codigo_sala]["carta_actual"] = None
-        BD_SALAS[codigo_sala]["dados"] = {"jugador1": None, "jugador2": None}
-        BD_SALAS[codigo_sala]["turno"] = None
+        BD_SALAS[codigo_sala]["turno"] = "jugador1"
         st.rerun()
 
     # HEADER DE SALA
@@ -427,63 +412,14 @@ else:
         # COLUMNA IZQUIERDA: EL TABLERO DE JUEGO
         # -------------------------------------------------------------------------
         with col_juego:
-            # DADOS
-            d1 = sala["dados"]["jugador1"]
-            d2 = sala["dados"]["jugador2"]
-
-            st.subheader("🎲 Lanzamiento de Dados por Ronda")
-            col_dado1, col_dado2 = st.columns(2)
-
-            with col_dado1:
-                st.markdown(f"<div class='dado-card'><b>{j1}</b>", unsafe_allow_html=True)
-                if d1 is not None:
-                    st.markdown(f"<h3 style='margin:5px 0;'>🎲 {d1}</h3>", unsafe_allow_html=True)
-                else:
-                    st.write("Aún no ha tirado")
-                    if mi_rol == "jugador1":
-                        if st.button("🎲 Tirar dado", key="btn_dado_j1"):
-                            sala["dados"]["jugador1"] = random.randint(1, 6)
-                            st.rerun()
-                st.markdown("</div>", unsafe_allow_html=True)
-
-            with col_dado2:
-                st.markdown(f"<div class='dado-card'><b>{j2}</b>", unsafe_allow_html=True)
-                if d2 is not None:
-                    st.markdown(f"<h3 style='margin:5px 0;'>🎲 {d2}</h3>", unsafe_allow_html=True)
-                else:
-                    st.write("Aún no ha tirado")
-                    if mi_rol == "jugador2":
-                        if st.button("🎲 Tirar dado", key="btn_dado_j2"):
-                            sala["dados"]["jugador2"] = random.randint(1, 6)
-                            st.rerun()
-                st.markdown("</div>", unsafe_allow_html=True)
-
-            # EVALUACIÓN DE DADOS
-            if d1 is not None and d2 is not None and sala["turno"] is None:
-                if d1 > d2:
-                    sala["turno"] = "jugador1"
-                elif d2 > d1:
-                    sala["turno"] = "jugador2"
-                else:
-                    st.error("¡Empataron en el tiro! Tiren los dados de nuevo.")
-                    if st.button("🔄 Volver a tirar dados", key="btn_empate"):
-                        sala["dados"] = {"jugador1": None, "jugador2": None}
-                        st.rerun()
-
-            st.write("")
-
             # INDICADOR DE TURNO
             es_mi_turno = (sala["turno"] == mi_rol)
-            nombre_turno_actual = sala["jugadores"].get(sala["turno"], None)
+            nombre_turno_actual = sala["jugadores"].get(sala["turno"], "Jugador")
 
-            if sala["turno"]:
-                if es_mi_turno:
-                    st.markdown(f"<div style='text-align:center;'><span class='turno-badge'>🎯 ¡GANASTE EL TIRO! ELIGE CARTA</span></div>", unsafe_allow_html=True)
-                else:
-                    st.markdown(f"<div style='text-align:center;'><span class='turno-badge' style='background:#fca5a5;'>⏳ GANÓ {nombre_turno_actual.upper()} (ELIGE CARTA)</span></div>", unsafe_allow_html=True)
+            if es_mi_turno:
+                st.markdown(f"<div style='text-align:center;'><span class='turno-badge'>🎯 ES TU TURNO — ELIGE UNA CARTA</span></div>", unsafe_allow_html=True)
             else:
-                if d1 is None or d2 is None:
-                    st.info("🎲 Lanzar los dados ambos para ver quién gana el turno de sacar carta esta ronda.")
+                st.markdown(f"<div style='text-align:center;'><span class='turno-badge' style='background:#fca5a5;'>⏳ TURNO DE {nombre_turno_actual.upper()}</span></div>", unsafe_allow_html=True)
 
             st.write("")
 
@@ -579,5 +515,3 @@ else:
 
     # EJECUCIÓN
     tablero_juego_sincronizado(codigo_sala, mi_rol)
-
-
