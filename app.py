@@ -272,25 +272,27 @@ def crear_nueva_sala():
             "jugador1": "Jugador 1",
             "jugador2": None
         },
-        "turno": "jugador1",
+        "turno": "jugador1",  # Siempre parte quien crea la sala (jugador1)
         "mensajes": []
     }
     return codigo
 
 def sacar_carta_sala(codigo_sala, cat, rol_jugador):
     sala = BD_SALAS[codigo_sala]
+    if sala.get("turno") != rol_jugador:
+        return
     if len(sala["mazos"][cat]) > 0:
         pregunta = random.choice(sala["mazos"][cat])
         sala["mazos"][cat].remove(pregunta)
         
-        nombre_actual = sala["jugadores"][rol_jugador]
+        nombre_actual = sala["jugadores"][rol_jugador] or ("Jugador 1" if rol_jugador == "jugador1" else "Jugador 2")
         sala["carta_actual"] = {
             "categoria": cat,
             "pregunta": pregunta,
             "jugador": nombre_actual
         }
         
-        # Cambia automáticamente el turno al otro jugador
+        # Alterna el turno entre jugador1 y jugador2
         sala["turno"] = "jugador2" if rol_jugador == "jugador1" else "jugador1"
 
 # -----------------------------------------------------------------------------
@@ -322,6 +324,8 @@ if not st.session_state.codigo_sala:
                     st.rerun()
                 elif sala["jugadores"]["jugador2"] is None:
                     sala["jugadores"]["jugador2"] = "Jugador 2"
+                    if not sala.get("turno"):
+                        sala["turno"] = "jugador1"
                     st.session_state.codigo_sala = codigo_input
                     st.session_state.mi_rol = "jugador2"
                     st.rerun()
@@ -391,18 +395,18 @@ else:
     # -----------------------------------------------------------------------------
     # FRAGMENTO AUTOSINCRONIZADO: TABLERO (IZQ) Y CHAT (DER EN PC / ABAJO EN MÓVIL)
     # -----------------------------------------------------------------------------
-    @st.fragment(run_every="2s")
+    @st.fragment(run_every="3s")
     def tablero_juego_sincronizado(codigo_sala, mi_rol):
         sala = BD_SALAS.get(codigo_sala)
         if not sala:
             return
 
-        j1 = sala["jugadores"]["jugador1"]
+        j1 = sala["jugadores"]["jugador1"] or "Jugador 1"
         j2 = sala["jugadores"]["jugador2"]
 
         # ESPERA DEL JUGADOR 2
         if not j2:
-            st.warning(f"👋 ¡Hola {j1}! Pásale el código **`{codigo_sala}`** a tu compañera para que se una a la partida.")
+            st.warning(f"👋 ¡Hola {j1}! Pásale el código **`{codigo_sala}`** a tu compañera/o para que se una a la partida.")
             st.info("⏳ Esta pantalla avanzará automáticamente cuando el Jugador 2 se conecte...")
             return
 
@@ -412,9 +416,10 @@ else:
         # COLUMNA IZQUIERDA: EL TABLERO DE JUEGO
         # -------------------------------------------------------------------------
         with col_juego:
-            # INDICADOR DE TURNO
-            es_mi_turno = (sala["turno"] == mi_rol)
-            nombre_turno_actual = sala["jugadores"].get(sala["turno"], "Jugador")
+            turno_actual = sala.get("turno") or "jugador1"
+            sala["turno"] = turno_actual
+            es_mi_turno = (turno_actual == mi_rol)
+            nombre_turno_actual = sala["jugadores"].get(turno_actual) or ("Jugador 1" if turno_actual == "jugador1" else "Jugador 2")
 
             if es_mi_turno:
                 st.markdown(f"<div style='text-align:center;'><span class='turno-badge'>🎯 ES TU TURNO — ELIGE UNA CARTA</span></div>", unsafe_allow_html=True)
@@ -432,7 +437,6 @@ else:
                 with col:
                     if col.button(cat, key=f"btn_{cat}", disabled=(cant == 0 or not es_mi_turno)):
                         sacar_carta_sala(codigo_sala, cat, mi_rol)
-                        st.rerun()
 
             st.write("")
 
@@ -445,7 +449,6 @@ else:
                 with col:
                     if col.button(cat, key=f"btn_{cat}", disabled=(cant == 0 or not es_mi_turno)):
                         sacar_carta_sala(codigo_sala, cat, mi_rol)
-                        st.rerun()
 
             # CARTA DESPLEGADA
             if sala["carta_actual"]:
@@ -469,7 +472,6 @@ else:
         with col_chat:
             st.subheader("💬 Chat de la Sala")
 
-            # Altura fija para el historial
             chat_box = st.container(height=380)
             with chat_box:
                 if not sala["mensajes"]:
@@ -480,10 +482,8 @@ else:
                     else:
                         st.markdown(f"**{msg['autor']}:** {msg['texto']}")
                 
-                # Elemento ancla para desplazar el scroll
                 st.markdown("<div id='fin-chat'></div>", unsafe_allow_html=True)
 
-            # Script de JS que baja la caja automáticamente
             components.html(
                 """
                 <script>
@@ -496,7 +496,6 @@ else:
                 height=0
             )
 
-            # Formulario de entrada de chat
             mi_nombre_chat = sala["jugadores"][mi_rol] or ("Jugador 1" if mi_rol == "jugador1" else "Jugador 2")
             with st.form("form_chat_sala", clear_on_submit=True):
                 col_txt, col_btn = st.columns([3, 1])
@@ -511,7 +510,6 @@ else:
                         "autor": mi_nombre_chat,
                         "texto": texto_mensaje.strip()
                     })
-                    st.rerun()
 
     # EJECUCIÓN
     tablero_juego_sincronizado(codigo_sala, mi_rol)
