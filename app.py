@@ -1,7 +1,5 @@
 import streamlit as st
-import streamlit.components.v1 as components
 import random
-import string
 
 # Configuración de página
 st.set_page_config(
@@ -9,15 +7,6 @@ st.set_page_config(
     page_icon="🧩",
     layout="wide"
 )
-
-# -----------------------------------------------------------------------------
-# MEMORIA COMPARTIDA ENTRE JUGADORES (SALAS GLOBALES)
-# -----------------------------------------------------------------------------
-@st.cache_resource
-def obtener_base_datos_salas():
-    return {}
-
-BD_SALAS = obtener_base_datos_salas()
 
 # -----------------------------------------------------------------------------
 # DICCIONARIO BASE DE PREGUNTAS
@@ -160,17 +149,17 @@ st.markdown("""
         background-attachment: fixed !important;
         color: #1E293B;
     }
-    
+
     h1, h2, h3, p {
         font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif !important;
     }
-    
+
     h1, h2, h3 {
         color: #1E293B !important;
         text-align: center;
         font-weight: 700 !important;
     }
-    
+
     /* BOTONES DE CATEGORÍA */
     div.stButton > button {
         width: 100% !important;
@@ -186,8 +175,8 @@ st.markdown("""
         margin: 0 auto !important;
     }
 
-    div.stButton > button, 
-    div.stButton > button *, 
+    div.stButton > button,
+    div.stButton > button *,
     div.stButton > button p {
         font-family: 'Comfortaa', cursive, sans-serif !important;
         font-size: 17px !important;
@@ -208,7 +197,7 @@ st.markdown("""
         box-shadow: 6px 7px 0px #000000 !important;
         filter: brightness(1.03) !important;
     }
-    
+
     div.stButton > button:active {
         transform: translate(3px, 3px) !important;
         box-shadow: 1px 2px 0px #000000 !important;
@@ -217,12 +206,15 @@ st.markdown("""
     .carta-box {
         padding: 35px 25px;
         border-radius: 24px;
-        margin-top: 15px;
+        margin-top: 20px;
         text-align: center;
         box-shadow: 0 12px 30px rgba(0, 0, 0, 0.25);
         border: 3px solid #000000;
+        max-width: 850px;
+        margin-left: auto;
+        margin-right: auto;
     }
-    
+
     .pregunta-texto {
         font-family: 'Bryndan Write', 'Patrick Hand', 'Caveat', cursive, sans-serif !important;
         font-size: 28px !important;
@@ -230,23 +222,13 @@ st.markdown("""
         line-height: 1.4;
     }
 
-    .sala-badge {
-        background: #000000;
-        color: #FFFFFF;
-        padding: 6px 16px;
-        border-radius: 20px;
-        font-weight: bold;
-        font-size: 14px;
-        display: inline-block;
-    }
-
     .turno-badge {
         background: #12cdb0;
         color: #000000;
-        padding: 8px 20px;
+        padding: 8px 22px;
         border-radius: 30px;
         font-weight: 800;
-        font-size: 16px;
+        font-size: 17px;
         border: 3px solid #000000;
         box-shadow: 3px 4px 0px #000000;
         display: inline-block;
@@ -256,260 +238,102 @@ st.markdown("""
 """, unsafe_allow_html=True)
 
 # -----------------------------------------------------------------------------
-# CONTROL DE SALA Y ROLES
+# ESTADO LOCAL DE LA PARTIDA (2 JUGADORES EN EL MISMO EQUIPO)
 # -----------------------------------------------------------------------------
-if 'codigo_sala' not in st.session_state:
-    st.session_state.codigo_sala = None
-if 'mi_rol' not in st.session_state:
-    st.session_state.mi_rol = None
+if "mazos" not in st.session_state:
+    st.session_state.mazos = {cat: list(preg) for cat, preg in PREGUNTAS_BASE.items()}
+if "carta_actual" not in st.session_state:
+    st.session_state.carta_actual = None
+if "turno" not in st.session_state:
+    st.session_state.turno = "jugador1"
+if "nombre_j1" not in st.session_state:
+    st.session_state.nombre_j1 = "Jugador 1"
+if "nombre_j2" not in st.session_state:
+    st.session_state.nombre_j2 = "Jugador 2"
 
-def crear_nueva_sala():
-    codigo = ''.join(random.choices(string.ascii_uppercase + string.digits, k=4))
-    BD_SALAS[codigo] = {
-        "mazos": {cat: list(preg) for cat, preg in PREGUNTAS_BASE.items()},
-        "carta_actual": None,
-        "jugadores": {
-            "jugador1": "Jugador 1",
-            "jugador2": None
-        },
-        "turno": "jugador1",  # Siempre parte quien crea la sala (jugador1)
-        "mensajes": []
-    }
-    return codigo
+def sacar_carta(cat):
+    if len(st.session_state.mazos[cat]) > 0:
+        quien = st.session_state.nombre_j1 if st.session_state.turno == "jugador1" else st.session_state.nombre_j2
+        pregunta = random.choice(st.session_state.mazos[cat])
+        st.session_state.mazos[cat].remove(pregunta)
 
-def sacar_carta_sala(codigo_sala, cat, rol_jugador):
-    sala = BD_SALAS[codigo_sala]
-    if sala.get("turno") != rol_jugador:
-        return
-    if len(sala["mazos"][cat]) > 0:
-        pregunta = random.choice(sala["mazos"][cat])
-        sala["mazos"][cat].remove(pregunta)
-        
-        nombre_actual = sala["jugadores"][rol_jugador] or ("Jugador 1" if rol_jugador == "jugador1" else "Jugador 2")
-        sala["carta_actual"] = {
+        st.session_state.carta_actual = {
             "categoria": cat,
             "pregunta": pregunta,
-            "jugador": nombre_actual
+            "jugador": quien
         }
-        
-        # Alterna el turno entre jugador1 y jugador2
-        sala["turno"] = "jugador2" if rol_jugador == "jugador1" else "jugador1"
+
+        # Cambia automáticamente el turno entre Jugador 1 y Jugador 2
+        st.session_state.turno = "jugador2" if st.session_state.turno == "jugador1" else "jugador1"
+
+def reiniciar_partida():
+    st.session_state.mazos = {cat: list(preg) for cat, preg in PREGUNTAS_BASE.items()}
+    st.session_state.carta_actual = None
+    st.session_state.turno = "jugador1"
 
 # -----------------------------------------------------------------------------
-# INTERFAZ: LOBBY
+# BARRA LATERAL: NOMBRES Y REINICIO
+# -----------------------------------------------------------------------------
+st.sidebar.title("⚙️ Jugadores y Partida")
+st.session_state.nombre_j1 = st.sidebar.text_input("Nombre Jugador 1:", value=st.session_state.nombre_j1).strip() or "Jugador 1"
+st.session_state.nombre_j2 = st.sidebar.text_input("Nombre Jugador 2:", value=st.session_state.nombre_j2).strip() or "Jugador 2"
+
+st.sidebar.divider()
+if st.sidebar.button("🔄 Reiniciar Mazos"):
+    reiniciar_partida()
+    st.rerun()
+
+# -----------------------------------------------------------------------------
+# INTERFAZ PRINCIPAL
 # -----------------------------------------------------------------------------
 st.title("🧩 Ubuntu: Cartas de Conexión")
 
-if not st.session_state.codigo_sala:
-    st.markdown("<p style='text-align: center; font-weight: 600;'>Para jugar juntos, ambos deben ingresar a la misma sala.</p>", unsafe_allow_html=True)
-    st.divider()
+nombre_turno = st.session_state.nombre_j1 if st.session_state.turno == "jugador1" else st.session_state.nombre_j2
+color_badge = "#12cdb0" if st.session_state.turno == "jugador1" else "#fde68a"
 
-    col_crear, col_unirse = st.columns(2)
+st.markdown(
+    f"<div style='text-align:center;'><span class='turno-badge' style='background:{color_badge};'>🎯 TURNO DE: {nombre_turno.upper()}</span></div>",
+    unsafe_allow_html=True
+)
 
-    with col_crear:
-        st.subheader("Crear Partida")
-        if st.button("➕ Crear Nueva Sala"):
-            nueva_sala = crear_nueva_sala()
-            st.session_state.codigo_sala = nueva_sala
-            st.session_state.mi_rol = "jugador1"
+st.write("")
+
+# MAZOS DE CARTAS (FILA 1)
+c1, c2, c3 = st.columns(3)
+fila_1 = [("PENSAMIENTOS", c1), ("CONEXIONES", c2), ("EMOCIONES", c3)]
+
+for cat, col in fila_1:
+    cant = len(st.session_state.mazos[cat])
+    with col:
+        if col.button(f"{cat} ({cant})", key=f"btn_{cat}", disabled=(cant == 0)):
+            sacar_carta(cat)
             st.rerun()
 
-    with col_unirse:
-        st.subheader("Unirse a Partida")
-        codigo_input = st.text_input("Código de Sala (4 letras/números):").strip().upper()
-        if st.button("🔗 Unirse a la Sala"):
-            if codigo_input in BD_SALAS:
-                sala = BD_SALAS[codigo_input]
-                if st.session_state.codigo_sala == codigo_input:
-                    st.rerun()
-                elif sala["jugadores"]["jugador2"] is None:
-                    sala["jugadores"]["jugador2"] = "Jugador 2"
-                    if not sala.get("turno"):
-                        sala["turno"] = "jugador1"
-                    st.session_state.codigo_sala = codigo_input
-                    st.session_state.mi_rol = "jugador2"
-                    st.rerun()
-                else:
-                    st.error("¡La sala ya está llena! Solo se permiten 2 jugadores por partida.")
-            else:
-                st.error("¡Esa sala no existe! Revisa el código.")
+st.write("")
 
-else:
-    # -----------------------------------------------------------------------------
-    # INTERFAZ: TABLERO Y CHAT RESPONSIVO
-    # -----------------------------------------------------------------------------
-    codigo_sala = st.session_state.codigo_sala
-    mi_rol = st.session_state.mi_rol
+# MAZOS DE CARTAS (FILA 2)
+c4, c5, c6 = st.columns(3)
+fila_2 = [("RECUERDOS", c4), ("GENERAL", c5), ("NOSOTROS", c6)]
 
-    if codigo_sala not in BD_SALAS:
-        st.session_state.codigo_sala = None
-        st.session_state.mi_rol = None
-        st.rerun()
-
-    sala_datos = BD_SALAS[codigo_sala]
-    j1_nombre = sala_datos["jugadores"]["jugador1"]
-    j2_nombre = sala_datos["jugadores"]["jugador2"]
-
-    # BARRA LATERAL (Sidebar)
-    st.sidebar.title("⚙️ Opciones de Sala")
-    st.sidebar.markdown(f"**Código de sala:** `{codigo_sala}`")
-    st.sidebar.markdown(f"**Tu Rol:** `{mi_rol.upper()}`")
-    st.sidebar.divider()
-    st.sidebar.subheader("Nombres de Jugadores:")
-
-    if mi_rol == "jugador1":
-        nuevo_nombre_j1 = st.sidebar.text_input("Mi nombre (Jugador 1):", value=j1_nombre)
-        if nuevo_nombre_j1.strip():
-            sala_datos["jugadores"]["jugador1"] = nuevo_nombre_j1.strip()
-        
-        if j2_nombre:
-            st.sidebar.text_input("Jugador 2:", value=j2_nombre, disabled=True)
-        else:
-            st.sidebar.info("⏳ Esperando a que el Jugador 2 se conecte...")
-
-    elif mi_rol == "jugador2":
-        st.sidebar.text_input("Jugador 1 (Anfitrión):", value=j1_nombre, disabled=True)
-        nuevo_nombre_j2 = st.sidebar.text_input("Mi nombre (Jugador 2):", value=j2_nombre or "Jugador 2")
-        if nuevo_nombre_j2.strip():
-            sala_datos["jugadores"]["jugador2"] = nuevo_nombre_j2.strip()
-
-    st.sidebar.divider()
-    if st.sidebar.button("🔄 Reiniciar Mazo"):
-        BD_SALAS[codigo_sala]["mazos"] = {cat: list(preg) for cat, preg in PREGUNTAS_BASE.items()}
-        BD_SALAS[codigo_sala]["carta_actual"] = None
-        BD_SALAS[codigo_sala]["turno"] = "jugador1"
-        st.rerun()
-
-    # HEADER DE SALA
-    col_head1, col_head2 = st.columns([3, 1])
-    with col_head1:
-        st.markdown(f"<div class='sala-badge'>SALA: {codigo_sala}</div>", unsafe_allow_html=True)
-    with col_head2:
-        if st.button("🚪 Salir"):
-            if mi_rol == "jugador2":
-                sala_datos["jugadores"]["jugador2"] = None
-            st.session_state.codigo_sala = None
-            st.session_state.mi_rol = None
+for cat, col in fila_2:
+    cant = len(st.session_state.mazos[cat])
+    with col:
+        if col.button(f"{cat} ({cant})", key=f"btn_{cat}", disabled=(cant == 0)):
+            sacar_carta(cat)
             st.rerun()
 
-    # -----------------------------------------------------------------------------
-    # FRAGMENTO AUTOSINCRONIZADO: TABLERO (IZQ) Y CHAT (DER EN PC / ABAJO EN MÓVIL)
-    # -----------------------------------------------------------------------------
-    @st.fragment(run_every="3s")
-    def tablero_juego_sincronizado(codigo_sala, mi_rol):
-        sala = BD_SALAS.get(codigo_sala)
-        if not sala:
-            return
+# CARTA DESPLEGADA
+if st.session_state.carta_actual:
+    cat = st.session_state.carta_actual["categoria"]
+    pregunta = st.session_state.carta_actual["pregunta"]
+    quien_saco = st.session_state.carta_actual["jugador"]
+    estilo = ESTILOS_CATEGORIA[cat]
 
-        j1 = sala["jugadores"]["jugador1"] or "Jugador 1"
-        j2 = sala["jugadores"]["jugador2"]
-
-        # ESPERA DEL JUGADOR 2
-        if not j2:
-            st.warning(f"👋 ¡Hola {j1}! Pásale el código **`{codigo_sala}`** a tu compañera/o para que se una a la partida.")
-            st.info("⏳ Esta pantalla avanzará automáticamente cuando el Jugador 2 se conecte...")
-            return
-
-        col_juego, col_chat = st.columns([1.7, 1.0])
-
-        # -------------------------------------------------------------------------
-        # COLUMNA IZQUIERDA: EL TABLERO DE JUEGO
-        # -------------------------------------------------------------------------
-        with col_juego:
-            turno_actual = sala.get("turno") or "jugador1"
-            sala["turno"] = turno_actual
-            es_mi_turno = (turno_actual == mi_rol)
-            nombre_turno_actual = sala["jugadores"].get(turno_actual) or ("Jugador 1" if turno_actual == "jugador1" else "Jugador 2")
-
-            if es_mi_turno:
-                st.markdown(f"<div style='text-align:center;'><span class='turno-badge'>🎯 ES TU TURNO — ELIGE UNA CARTA</span></div>", unsafe_allow_html=True)
-            else:
-                st.markdown(f"<div style='text-align:center;'><span class='turno-badge' style='background:#fca5a5;'>⏳ TURNO DE {nombre_turno_actual.upper()}</span></div>", unsafe_allow_html=True)
-
-            st.write("")
-
-            # MAZOS DE CARTAS (FILA 1)
-            c1, c2, c3 = st.columns(3)
-            fila_1 = [("PENSAMIENTOS", c1), ("CONEXIONES", c2), ("EMOCIONES", c3)]
-
-            for cat, col in fila_1:
-                cant = len(sala["mazos"][cat])
-                with col:
-                    if col.button(cat, key=f"btn_{cat}", disabled=(cant == 0 or not es_mi_turno)):
-                        sacar_carta_sala(codigo_sala, cat, mi_rol)
-
-            st.write("")
-
-            # MAZOS DE CARTAS (FILA 2)
-            c4, c5, c6 = st.columns(3)
-            fila_2 = [("RECUERDOS", c4), ("GENERAL", c5), ("NOSOTROS", c6)]
-
-            for cat, col in fila_2:
-                cant = len(sala["mazos"][cat])
-                with col:
-                    if col.button(cat, key=f"btn_{cat}", disabled=(cant == 0 or not es_mi_turno)):
-                        sacar_carta_sala(codigo_sala, cat, mi_rol)
-
-            # CARTA DESPLEGADA
-            if sala["carta_actual"]:
-                cat = sala["carta_actual"]["categoria"]
-                pregunta = sala["carta_actual"]["pregunta"]
-                quien_saco = sala["carta_actual"]["jugador"]
-                estilo = ESTILOS_CATEGORIA[cat]
-                
-                st.markdown(f"""
-                    <div class="carta-box" style="background-color: {estilo['bg']}; color: {estilo['text']};">
-                        <div style="font-size: 13px; font-weight: 700; opacity: 0.8; margin-bottom: 6px;">
-                            CARTA DE {quien_saco.upper()} ({cat})
-                        </div>
-                        <div class="pregunta-texto">{pregunta}</div>
-                    </div>
-                """, unsafe_allow_html=True)
-
-        # -------------------------------------------------------------------------
-        # COLUMNA DERECHA: CHAT CON AUTOSCROLL AUTOMÁTICO
-        # -------------------------------------------------------------------------
-        with col_chat:
-            st.subheader("💬 Chat de la Sala")
-
-            chat_box = st.container(height=380)
-            with chat_box:
-                if not sala["mensajes"]:
-                    st.caption("Aún no hay mensajes. ¡Escriban para conversar mientras juegan!")
-                for msg in sala["mensajes"]:
-                    if msg["rol"] == mi_rol:
-                        st.markdown(f"**Tú:** {msg['texto']}")
-                    else:
-                        st.markdown(f"**{msg['autor']}:** {msg['texto']}")
-                
-                st.markdown("<div id='fin-chat'></div>", unsafe_allow_html=True)
-
-            components.html(
-                """
-                <script>
-                    var el = window.parent.document.getElementById('fin-chat');
-                    if (el) {
-                        el.scrollIntoView({ behavior: 'smooth' });
-                    }
-                </script>
-                """,
-                height=0
-            )
-
-            mi_nombre_chat = sala["jugadores"][mi_rol] or ("Jugador 1" if mi_rol == "jugador1" else "Jugador 2")
-            with st.form("form_chat_sala", clear_on_submit=True):
-                col_txt, col_btn = st.columns([3, 1])
-                with col_txt:
-                    texto_mensaje = st.text_input("Mensaje", placeholder="Escribe...", label_visibility="collapsed")
-                with col_btn:
-                    btn_enviar = st.form_submit_button("📩")
-
-                if btn_enviar and texto_mensaje.strip():
-                    sala["mensajes"].append({
-                        "rol": mi_rol,
-                        "autor": mi_nombre_chat,
-                        "texto": texto_mensaje.strip()
-                    })
-
-    # EJECUCIÓN
-    tablero_juego_sincronizado(codigo_sala, mi_rol)
+    st.markdown(f"""
+        <div class="carta-box" style="background-color: {estilo['bg']}; color: {estilo['text']};">
+            <div style="font-size: 13px; font-weight: 700; opacity: 0.8; margin-bottom: 6px;">
+                CARTA DE {quien_saco.upper()} ({cat})
+            </div>
+            <div class="pregunta-texto">{pregunta}</div>
+        </div>
+    """, unsafe_allow_html=True)
